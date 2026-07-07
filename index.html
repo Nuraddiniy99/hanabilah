@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>🌸 Special Untukmu, Bila 🌸</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Caveat:wght@500;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 20% 30%, #fce4ec 0%, #f8bbd0 30%, #e1bee7 80%, #d1c4e9 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Floating background elements */
+    .decor {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.3;
+      filter: blur(1px);
+      font-size: 2.2rem;
+      animation: floatDecor 8s infinite alternate ease-in-out;
+    }
+    @keyframes floatDecor {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(15px, -20px) rotate(10deg); }
+    }
+
+    /* Cute character animation on click */
+    .cute-char {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 2.5rem;
+      animation: popChar 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes popChar {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      40% { transform: translate(-50%, -100%) scale(1.4) rotate(15deg); opacity: 1; }
+      80% { transform: translate(-50%, -120%) scale(1.1) rotate(-10deg); opacity: 1; }
+      100% { transform: translate(-50%, -150%) scale(1) rotate(0deg); opacity: 0; }
+    }
+
+    /* Screens layout */
+    .screen {
+      position: absolute;
+      top: 0; left: 0; width: 100%; min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 10;
+      padding: 16px;
+    }
+    .hidden { opacity: 0; pointer-events: none; visibility: hidden; transform: scale(0.95); }
+
+    /* Glassmorphism Buttons */
+    .btn-modern {
+      background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+      border: none;
+      padding: 16px 36px;
+      border-radius: 60px;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 25px rgba(240, 98, 146, 0.3);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      animation: gentlePulse 2.4s infinite;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .btn-modern:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 30px rgba(233, 30, 99, 0.35);
+      background: linear-gradient(135deg, #f48fb1, #f06292);
+    }
+    @keyframes gentlePulse {
+      0% { box-shadow: 0 0 0 0 rgba(240, 98, 146, 0.5); }
+      70% { box-shadow: 0 0 0 15px rgba(240, 98, 146, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(240, 98, 146, 0); }
+    }
+
+    /* Authentication Screen Box */
+    .auth-box {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 40px 28px;
+      border-radius: 32px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.06), 0 10px 20px rgba(233, 30, 99, 0.03);
+      border: 1px solid rgba(255,255,255,0.7);
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .auth-box h2 {
+      font-family: 'Playfair Display', serif;
+      color: #ad1457;
+      margin-bottom: 16px;
+      font-size: 1.6rem;
+    }
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: #6a4c6e;
+      margin-bottom: 8px;
+      font-weight: 600;
+      padding-left: 4px;
+    }
+    .auth-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(248, 187, 208, 0.7);
+      background: rgba(255,255,255,0.9);
+      font-family: inherit;
+      font-size: 1rem;
+      color: #4a3b4f;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+    .auth-input:focus {
+      border-color: #f06292;
+      box-shadow: 0 0 0 4px rgba(240, 98, 146, 0.15);
+    }
+    .error-msg {
+      color: #d32f2f;
+      font-size: 0.85rem;
+      margin-top: -12px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+      40%, 60% { transform: translate3d(6px, 0, 0); }
+    }
+
+    /* 3D Envelope Scene */
+    .mail-scene {
+      perspective: 1500px;
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    
+    .envelope-wrapper {
+      position: relative;
+      width: 320px;
+      height: 210px;
+      transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 20;
+    }
+
+    .envelope {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #f48fb1;
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.1);
+      z-index: 2;
+    }
+
+    /* Envelope Lipatan Flaps */
+    .envelope::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      border-bottom: 105px solid #f06292;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      z-index: 4;
+      border-radius: 0 0 16px 16px;
+    }
+    .envelope::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      border-left: 160px solid #f48fb1;
+      border-top: 105px solid transparent;
+      border-bottom: 105px solid transparent;
+      z-index: 3;
+      border-radius: 16px 0 0 16px;
+      filter: brightness(0.95);
+    }
+    .envelope-right {
+      position: absolute;
+      top: 0; right: 0;
+      border-right: 160px solid #f48fb1;
+      border-top: 105px solid transparent;
+      border-bottom: 105px solid transparent;
+      z-index: 3;
+      border-radius: 0 16px 16px 0;
+      filter: brightness(0.92);
+    }
+    
+    .flap {
+      position: absolute;
+      top: 0; left: 0;
+      border-top: 120px solid #e91e63;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      transform-origin: top;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      border-radius: 16px 16px 0 0;
+    }
+
+    /* PREMIUM LETTERS CARD - MODIFIED FOR LARGER SIZE */
+    .letter {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      width: 300px;
+      height: 180px;
+      
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      
+      z-index: 1;
+      transition: all 1.2s cubic-bezier(0.15, 0.85, 0.2, 1);
+      padding: 35px 28px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      
+      transform: translateY(0) rotateX(35deg) scaleY(0.4);
+      transform-origin: bottom center;
+      opacity: 0;
+    }
+
+    /* Mail Open Animations */
+    .mail-scene.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .mail-scene.open .letter {
+      z-index: 999;
+      animation: unfoldLuxuryPaperMobile 1.5s cubic-bezier(0.15, 0.85, 0.2, 1) 0.4s forwards;
+    }
+
+    /* PERBAIKAN UKURAN: Jauh lebih besar dan lega untuk dibaca */
+    @keyframes unfoldLuxuryPaperMobile {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotateX(35deg) scaleY(0.4);
+        height: 180px;
+      }
+      50% {
+        opacity: 1;
+        transform: translate(0, -120px) rotateX(10deg) scale(0.9);
+        height: 500px;
+      }
+      100% {
+        opacity: 1;
+        position: fixed;
+        top: 17%; 
+        left: 50%;
+        transform: translate(-50%, -50%) rotateX(0deg) scale(1);
+        width: 104vw; 
+        max-width: 460px; /* Diperlebar batas maksimalnya */
+        height: 120vh; /* Dipertinggi agar muat lebih banyak teks tanpa sesak */
+        max-height: 680px;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 35px 80px rgba(173, 20, 87, 0.25), 0 10px 40px rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    /* Sembunyikan amplop agar fokus ke kertas lebar */
+    .mail-scene.open .envelope,
+    .mail-scene.open .flap,
+    .mail-scene.open .envelope-right {
+      animation: fadeOutEnvelope 0.6s 1.2s forwards;
+    }
+    @keyframes fadeOutEnvelope { 
+      to { opacity: 0; pointer-events: none; visibility: hidden; transform: scale(0.85); } 
+    }
+
+    /* Letter Interior Typography & Content Styling */
+    .letter-content {
+      opacity: 0;
+      transition: opacity 0.6s ease 1.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .mail-scene.open .letter-content {
+      opacity: 1;
+    }
+    
+    .bismillah-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: #6a4c6e;
+      text-align: center;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .title-name {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      font-size: 1.9rem;
+      color: #b34167;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .sub-name {
+      font-family: 'Caveat', cursive;
+      font-size: 2.4rem;
+      color: #c7647a;
+      text-align: center;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .date-chip {
+      background: rgba(233, 30, 99, 0.06);
+      padding: 8px 20px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #ad1457;
+      font-size: 0.9rem;
+      margin: 8px auto 20px;
+      border: 1px solid rgba(233, 30, 99, 0.1);
+    }
+
+    /* Card Box Utama */
+    .message-box {
+      color: #4a3b4f;
+      font-size: 1.05rem; /* Ukuran font sedikit dinaikkan agar lebih leluasa dibaca */
+      line-height: 1.8;
+      text-align: justify;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 22px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.6);
+      margin-bottom: 20px;
+    }
+    .message-box p {
+      margin-bottom: 16px;
+    }
+    .message-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .dua-highlight {
+      font-weight: 700;
+      color: #b34167;
+      background: rgba(251, 229, 237, 0.8);
+      padding: 12px 20px;
+      border-radius: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 4px auto;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    .icon-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0 5px;
+      font-size: 1.5rem;
+      color: #d46b85;
+    }
+
+    .heartbeat {
+      animation: beat 1.2s infinite;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    
+    /* FIX TOTAL: TOMBOL DI LOCK DI BASE BODY LAYAR */
+    .wa-btn-container {
+      text-align: center;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      position: fixed;
+      bottom: 30px; 
+      left: 0;
+      z-index: 99999; 
+      opacity: 0;
+      transition: opacity 0.6s ease 1.6s, transform 0.6s ease 1.6s;
+      transform: translateY(20px);
+      pointer-events: none;
+    }
+    
+    /* Trigger aktif saat surat terbuka */
+    body.letter-opened .wa-btn-container {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #25D366, #1ebe5d);
+      color: white;
+      padding: 16px 38px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: 0 12px 30px rgba(37, 211, 102, 0.35);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .wa-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 15px 35px rgba(37, 211, 102, 0.45);
+    }
+    
+    /* Letter Scrollbar */
+    .letter::-webkit-scrollbar { display: none; width: 5px; }
+    .letter::-webkit-scrollbar-track { display: none; background: transparent; }
+    .letter::-webkit-scrollbar-thumb { display: none; background: rgba(244, 143, 177, 0.5); border-radius: 10px; }
+
+    /* Animasi Konten Bertahap */
+    .letter-content .message-box p {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+    }
+    .mail-scene.open .letter-content .message-box p {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .mail-scene.open .letter-content .message-box p:nth-child(1) { transition-delay: 1.4s; }
+    .mail-scene.open .letter-content .message-box p:nth-child(2) { transition-delay: 1.55s; }
+    .mail-scene.open .letter-content .message-box p:nth-child(3) { transition-delay: 1.7s; }
+    .mail-scene.open .letter-content .message-box p:nth-child(4) { transition-delay: 1.85s; }
+    .mail-scene.open .letter-content .message-box p:nth-child(5) { transition-delay: 2.0s; }
+
+    /* Penyesuaian khusus untuk HP dengan layar pendek/kecil */
+    @media (max-width: 440px) {
+      .envelope-wrapper { transform: scale(0.85); }
+      .auth-box { padding: 32px 20px; }
+      
+      @media (max-height: 740px) {
+        .mail-scene.open .letter { 
+          top: 44%;
+          height: 76vh; 
+          padding: 26px 20px;
+        }
+        .wa-btn-container { bottom: 15px; }
+        .wa-btn { padding: 14px 32px; font-size: 0.95rem; }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="decor" style="top: 8%; left: 8%;">✨</div>
+  <div class="decor" style="top: 22%; right: 12%;">🌷</div>
+  <div class="decor" style="bottom: 14%; left: 10%;">🌸</div>
+  <div class="decor" style="bottom: 28%; right: 6%;">🕊️</div>
+
+  <div id="coverScreen" class="screen">
+    <div style="background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); padding: 12px 24px; border-radius: 30px; color: #ad1457; font-weight: 600; margin-bottom: 25px; border: 1px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.02); font-size: 0.95rem;">
+      <i class="far fa-star" style="color: #f06292; margin-right: 4px;"></i> Spesial untukmu, Bila <i class="far fa-star" style="color: #f06292; margin-left: 4px;"></i>
+    </div>
+    <button class="btn-modern" onclick="showAuth()">
+      Buka Kejutan Surat <i class="fas fa-envelope-open-text"></i>
+    </button>
+  </div>
+
+  <div id="authScreen" class="screen hidden">
+    <div class="auth-box" id="authBox">
+      <h2>Verifikasi Penerima 🔐</h2>
+      <p style="font-size: 0.85rem; color: #7b5b6e; margin-bottom: 22px;">
+        Masukkan data pengirim untuk memvalidasi kunci surat ini.
+      </p>
+      
+      <div class="input-group">
+        <label><i class="far fa-user"></i> Siapa nama pengirim surat ini?</label>
+        <input type="text" id="inputName" class="auth-input" placeholder="Nama lengkap pengirim" autocomplete="off">
+      </div>
+      
+      <div class="input-group">
+        <label><i class="far fa-id-badge"></i> Panggilannya apa?</label>
+        <input type="text" id="inputNick" class="auth-input" placeholder="panggilannya siapa?" maxlength="5" autocomplete="off">
+      </div>
+
+      <div id="errorMsg" class="error-msg">Identitas salah! Akses ditolak 🌟</div>
+      
+      <button class="btn-modern" style="width: 100%; justify-content: center; padding: 15px;" onclick="verifyAuth()">
+        Konfirmasi Kunci <i class="fas fa-key"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="mailScreen" class="screen hidden">
+    <div class="mail-scene" id="mailScene">
+      <div class="envelope-wrapper">
+        <div class="envelope"></div>
+        <div class="envelope-right"></div>
+        <div class="flap"></div>
+        
+        <div class="letter" id="theLetter">
+          <div class="letter-content">
+            <div class="bismillah-text">﷽</div>
+            <div class="title-name">Barakallah Fii Umrik</div>
+            <div class="sub-name">Hana Nabilah Zalfa Athirah</div>
+            
+            <div class="date-chip">
+              <i class="far fa-calendar-alt"></i> 6 Juli 2004 — 6 Juli 2026 <i class="fas fa-cake-candles"></i>
+            </div>
+            
+            <div class="message-box">
+              <p>Mabruk alfa mabruk bila,</p>
+              <p>Selamat ulang tahun ke 22 yak🤭 udah tua kita yah🥲. Tapi engga papa semoga itu tanda kita makin dewasa, makin ngerti dan paham, makin lebih mengenal tuhannya aamiin.</p>
+              <p>Semoga hari ini jadi hari spesial kamu menjadi semakin bertaqwa, makin solihah, makin semangat belajar, berkah umurnya, lapang rizkinya makin makin lah pokoknya semuanya, segala doa terbaik buat kamu.</p>
+              <p>Semoga segala harapan dan cita citanya terwujud dan terkabul dan setelah terwujud tidak berkurang doa dan harapannya sama Tuhan.</p>
+              <p>Mabruk bilaa🙃</p>
+            </div>
+
+            <div class="dua-highlight">
+              <i class="fas fa-pray"></i> Aamiin Ya Rabbal 'Alamiin <i class="fas fa-pray"></i>
+            </div>
+
+            <div class="icon-row">
+              <i class="fas fa-heart heartbeat" style="color: #e91e63;"></i>
+              <i class="fas fa-star" style="color: #f8bbd0;"></i>
+              <i class="fas fa-moon" style="color: #ce93d8;"></i>
+              <i class="fas fa-heart heartbeat" style="color: #f06292;"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wa-btn-container" id="waContainer">
+    <a href="https://wa.me/6285880856341?text=..." target="_blank" class="wa-btn">
+      <i class="fab fa-whatsapp" style="font-size: 1.2rem;"></i> Balas Pesan
+    </a>
+  </div>
+
+  <script>
+    const coverScreen = document.getElementById('coverScreen');
+    const authScreen = document.getElementById('authScreen');
+    const mailScreen = document.getElementById('mailScreen');
+    const authBox = document.getElementById('authBox');
+    const mailScene = document.getElementById('mailScene');
+    const errorMsg = document.getElementById('errorMsg');
+
+    function showAuth() {
+      coverScreen.classList.add('hidden');
+      setTimeout(() => {
+        authScreen.classList.remove('hidden');
+      }, 300);
+    }
+
+    function verifyAuth() {
+      const name = document.getElementById('inputName').value.trim().toLowerCase();
+      const nick = document.getElementById('inputNick').value.trim().toLowerCase();
+
+      if (name === 'rizki nur amaludin' && nick === 'na') {
+        errorMsg.style.opacity = '0';
+        authScreen.classList.add('hidden');
+        
+        setTimeout(() => {
+          mailScreen.classList.remove('hidden');
+          openLetter();
+        }, 500);
+      } else {
+        errorMsg.style.opacity = '1';
+        authBox.classList.remove('shake');
+        void authBox.offsetWidth; 
+        authBox.classList.add('shake');
+      }
+    }
+
+    function openLetter() {
+      setTimeout(() => {
+        mailScene.classList.add('open');
+        document.body.classList.add('letter-opened');
+        shootConfetti();
+      }, 500);
+    }
+
+    function shootConfetti() {
+      const duration = 3500;
+      const end = Date.now() + duration;
+      const colors = ['#f8bbd0', '#f48fb1', '#f06292', '#e1bee7', '#fff9c4'];
+
+      (function frame() {
+        canvasConfetti({
+          particleCount: 4,
+          angle: 60,
+          spread: 60,
+          origin: { x: 0, y: 0.75 },
+          colors: colors
+        });
+        canvasConfetti({
+          particleCount: 4,
+          angle: 120,
+          spread: 60,
+          origin: { x: 1, y: 0.75 },
+          colors: colors
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+
+    document.addEventListener('click', function(e) {
+      if(e.target.closest('button') || e.target.closest('input') || e.target.closest('a')) return;
+      
+      const emojis = ['🧸', '😸', '💕', '🐥', '🐰', '🌸', '✨', '🎀'];
+      const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+      
+      const charEl = document.createElement('div');
+      charEl.className = 'cute-char';
+      charEl.innerText = randomEmoji;
+      charEl.style.left = e.clientX + 'px';
+      charEl.style.top = e.clientY + 'px';
+      
+      document.body.appendChild(charEl);
+      
+      setTimeout(() => {
+        if(charEl.parentNode) charEl.parentNode.removeChild(charEl);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
